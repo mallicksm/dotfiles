@@ -29,13 +29,24 @@ RECIPE_JOB_DESC[verify]="confirm the requirements resolve against what is instal
 HERE="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PIP_REQUIREMENTS="${PIP_REQUIREMENTS:-$HERE/requirements.txt}"
 
-# Prefer python3 -m pip; fall back to pip3 / pip.
+# Prefer the NEWEST python3.X that actually has pip, not bare `python3`.
+# On EL8 `python3` is 3.6 with pip 9, which is too old for current black and
+# pylint -- it resolves ancient versions instead of failing, so the install
+# looks like it worked. Newest-first ordering avoids that silently.
+# Not every interpreter present has pip (3.12 here does not), hence the probe.
 PIP=()
-if has python3 && python3 -m pip --version >/dev/null 2>&1; then
-   PIP=(python3 -m pip)
-elif has pip3; then PIP=(pip3)
-elif has pip;  then PIP=(pip)
+for _py in python3.14 python3.13 python3.12 python3.11 python3.10 python3.9 python3; do
+   if has "$_py" && "$_py" -m pip --version >/dev/null 2>&1; then
+      PIP=("$_py" -m pip)
+      break
+   fi
+done
+if (( ${#PIP[@]} == 0 )); then
+   if   has pip3; then PIP=(pip3)
+   elif has pip;  then PIP=(pip)
+   fi
 fi
+unset _py
 
 rc_resolve_version() { VER=requirements.txt; VER_SOURCE=pin; }
 

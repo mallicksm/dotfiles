@@ -18,8 +18,14 @@ PyMuPDF                # pymupdf (fitz)
 rapidocr-onnxruntime   # rapidocr_onnxruntime
 onnxruntime            # onnxruntime_test
 
-# --- formatters (wired into nvim <leader>cf + scripts/fmt.sh) --------------------
+# --- formatters / linters (nvim <leader>cf + <leader>cl, and scripts/fmt.sh) ---
+# These must be here rather than left to Mason: Mason installs under
+# ~/.local/share/nvim.*/mason/bin, which is not on PATH, so nvim can see them
+# but fmt.sh cannot. Installing via pip puts one copy in ~/.local/bin for both.
 mbake                  # mbake (Makefile formatter; config: formatters/mbake.toml)
+black                  # black (python formatter; config: formatters/py-format.toml)
+pylint                 # pylint (python linter)
+tclint                 # tclfmt, tclint (tcl formatter + linter; config: formatters/tclint.toml)
 
 # --- misc utilities ------------------------------------------------------------
 tqdm                   # tqdm

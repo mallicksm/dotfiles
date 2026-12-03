@@ -13,8 +13,8 @@ One `dotfiles.sh` symlinks everything into place; nothing needs root.
 |                                        | `utils/bash_*.sh`.                                                          |
 | `initrc/`                              | Config files, symlinked to `~/.<name>` (bashrc, gitconfig, inputrc, kitty/, |
 |                                        | zellij/, atuin.toml, …).                                                    |
-| `utils/`                               | Shell libraries (`bash_*.sh`, auto-sourced) + standalone helper scripts on  |
-|                                        | `PATH`.                                                                     |
+| `utils/`                               | Shell libraries only — `bash_*.sh` (auto-sourced) plus `ucol.sh` (sourced   |
+|                                        | by name). Nothing here is executable; nothing here is on `PATH`.            |
 | `install/`                             | Non-root, per-tool installers into `~/.local`; `install_all.sh`             |
 |                                        | orchestrates them.                                                          |
 | `nvim.pack/`                           | Neovim config using the built-in `vim.pack` manager — the **default** `vi`. |
@@ -23,7 +23,8 @@ One `dotfiles.sh` symlinks everything into place; nothing needs root.
 |                                        | `snippets/README.md`).                                                      |
 | `formatters/`                          | Shared formatter configs (`clang-format`, `verible-rules`,                  |
 |                                        | `py-format.toml`, `semifore.py`).                                           |
-| `scripts/`                             | Standalone Python helpers (`mdcol.py` table fitter, `pdf2md.py`).           |
+| `scripts/`                             | Standalone executables, on `PATH` via `utils/bash_utils.sh`: `fmt.sh`,     |
+|                                        | `xfce.sh`, `zvim`, `newmac.sh`, `mdcol.py`, `pdf2md.py`.                    |
 | `docs/`                                | Reference notes (e.g. `aarch32-cp15-registers.md`).                         |
 | `.githooks/`                           | `post-checkout` / `post-merge` re-apply sensitive perms via `fix-perms`.    |
 

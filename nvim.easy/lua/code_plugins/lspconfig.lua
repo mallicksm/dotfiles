@@ -12,12 +12,13 @@ return {
       dependencies = { 'mason-org/mason.nvim' },
       event        = 'VeryLazy', -- defer ensure_installed walk past first paint
       opts = {
+         -- Only tools nothing else provides. shfmt, shellcheck, tclint and
+         -- black were here too, but ~/dotfiles/install/ now installs all four
+         -- into ~/.local/bin, and mason PREPENDS its own bin to PATH -- so
+         -- keeping them here meant nvim silently used an older copy than
+         -- scripts/fmt.sh did. fmt.sh mirrors conform, so they must not fork.
          ensure_installed = {
             'tree-sitter-cli', -- needed by nvim-treesitter (main) to compile parsers
-            'shfmt',           -- bash / sh formatter
-            'shellcheck',      -- bash / sh linter
-            'tclint',          -- Tcl linter; also installs tclfmt
-            'black',           -- Python formatter (used via conform)
          },
          run_on_start = true,
       },

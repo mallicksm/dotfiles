@@ -21,9 +21,9 @@ alias mkdir='\mkdir -pv'
 alias wget='wget -c'
 alias trim="sed -e 's/^[[:space:]]*//g' -e 's/[[:space:]]*\$//g'"
 alias speedtest='curl -s https://raw.githubusercontent.com/sivel/speedtest-cli/master/speedtest.py | python3 -'
-alias ipup="ifconfig $(ip -br addr show 2> /dev/null | grep UP|awk '{print $1}')"
-alias upip="echo $(hostname -I 2> /dev/null | awk '{print $1}')"
-alias macip="echo $(ifconfig ppp0 2> /dev/null | grep inet | awk '{print $2}')"
+# `ipup` `upip` `macip`: promoted to functions in utils/bash_utils.sh. As
+# aliases they were double-quoted, so the $( ) ran at login and froze the
+# answer -- `upip` echoed a literal IP and `macip` echoed nothing at all.
 # `..` `...` `....` ... and `cd.. N` live in utils/bash_cd_func.sh, generated
 # next to cd_up so the climbing logic has a single home. `..3`..`..6` were
 # dropped: `cd.. 3` does the same thing with no gap at 1-2 and no ceiling.

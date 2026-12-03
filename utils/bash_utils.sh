@@ -4,6 +4,37 @@
 # belong on PATH.
 modpath ~/dotfiles/scripts a
 
+# Network address helpers. These were aliases in bash_aliases.sh, written with
+# DOUBLE quotes -- so the $( ) ran once, when the file was sourced at login, and
+# every call afterwards echoed that stale answer. `upip` had a literal IP baked
+# into it and `macip` expanded to an empty `echo` on any box without ppp0.
+# Functions instead of re-quoted aliases: the awk programs do not survive
+# nesting inside an alias without unreadable escaping.
+
+# ipup : ifconfig for the first interface that is UP (excluding loopback).
+ipup() {
+   local iface
+   iface=$(ip -br addr show 2>/dev/null | awk '$1 != "lo" && $2 == "UP" {print $1; exit}')
+   [[ -n $iface ]] || { echo "ipup: no interface is up" >&2; return 1; }
+   ifconfig "$iface"
+}
+
+# upip : this host's primary IPv4 address.
+upip() {
+   local ip
+   ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+   [[ -n $ip ]] || { echo "upip: no address" >&2; return 1; }
+   echo "$ip"
+}
+
+# macip : IPv4 of the ppp0 tether, when one is dialed.
+macip() {
+   local ip
+   ip=$(ifconfig ppp0 2>/dev/null | awk '/inet /{print $2}')
+   [[ -n $ip ]] || { echo "macip: ppp0 is not up" >&2; return 1; }
+   echo "$ip"
+}
+
 # Terminal-aware head: default to ~screen height when no option flags are given.
 # Plain `head`, `head file`, and `head -5` / `head -n 5` all behave as expected.
 head() {

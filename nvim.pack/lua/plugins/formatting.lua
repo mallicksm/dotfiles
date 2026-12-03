@@ -58,6 +58,12 @@ require('conform').setup({
       },
    },
    formatters_by_ft = {
+      -- HEADS UP: stylua normalises `=` to a single space, so <leader>cf on a
+      -- file in this config strips the column alignment it is written with,
+      -- and explodes one-line `function() ... end` arguments. It wants to
+      -- rewrite ~66 of the 85 lua files here. No setting avoids it --
+      -- collapse_simple_statement makes no practical difference. Deliberate:
+      -- format lua by hand, per file, when you actually want stylua's shape.
       lua      = { 'stylua' },
       json     = { 'prettier' },
       python   = { 'black' },

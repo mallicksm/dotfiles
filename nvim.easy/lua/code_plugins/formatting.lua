@@ -82,7 +82,13 @@ return {
                },
             },
             formatters_by_ft = {
-               lua = { 'stylua' },                                   -- brew install stylua
+               -- HEADS UP: stylua normalises `=` to a single space, so
+               -- <leader>cf on a file in this config strips the column
+               -- alignment it is written with, and explodes one-line
+               -- `function() ... end` arguments. It wants to rewrite ~66 of
+               -- the 85 lua files here, and no setting avoids it.
+               -- Deliberate: format lua by hand, per file, when you want it.
+               lua = { 'stylua' },                                   -- install/stylua_local_install.sh
                json = { 'prettier' },                                -- npm install prettier
                python = { 'black' },                                 -- pip install black
                c = { 'clang_format' },                               -- gcc13 + clang11

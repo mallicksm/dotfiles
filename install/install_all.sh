@@ -29,7 +29,7 @@ ARGV_ORIG=("$@")
 # NB: must NOT be named GROUPS -- that is a bash builtin array (your gid list).
 declare -A TOOL_GROUPS=(
    [modern]="ripgrep fd bat delta eza procs lazygit"
-   [prebuilt]="starship zellij patchelf pandoc verible nvim fzf node z clang_format fonts"
+   [prebuilt]="starship zellij patchelf pandoc verible nvim fzf node z clang_format fonts stylua shfmt shellcheck"
    [rpm]="xclip w3m x11apps"
    [app]="kitty ollama magick clang"
    [source]="git gettext verilator riscvgcc"
