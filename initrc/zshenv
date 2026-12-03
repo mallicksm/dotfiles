@@ -1,0 +1,5 @@
+typeset -U path PATH
+if [[ "$OSTYPE" == darwin* && -d /opt/homebrew/bin ]]; then
+   path=(/opt/homebrew/bin "${path[@]}")
+fi
+path=("$HOME/.local/bin" "${path[@]}")
