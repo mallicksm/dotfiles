@@ -23,14 +23,7 @@ alias ipup="ifconfig $(ip -br addr show 2> /dev/null | grep UP|awk '{print $1}')
 alias upip="echo $(hostname -I 2> /dev/null | awk '{print $1}')"
 alias macip="echo $(ifconfig ppp0 2> /dev/null | grep inet | awk '{print $2}')"
 alias dirls="~/aarch64_docs/dirls"
-alias ..='cd ../'
-alias ...='cd ../../'
-alias ....='cd ../../../'
-alias ..3='cd ../../../'
-alias .....='cd ../../../../'
-alias ..4='cd ../../../../'
-alias ......='cd ../../../../../'
-alias ..5='cd ../../../../../'
-alias .......='cd ../../../../../../'
-alias ..6='cd ../../../../../../'
+# `..` `...` `....` ... and `cd.. N` live in utils/bash_cd_func.sh, generated
+# next to cd_up so the climbing logic has a single home. `..3`..`..6` were
+# dropped: `cd.. 3` does the same thing with no gap at 1-2 and no ceiling.
 alias tree="tree -C -I "__pycache__" -I "obj_dir" -L 4"
