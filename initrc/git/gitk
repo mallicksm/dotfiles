@@ -53,7 +53,7 @@ set linkfgcolor blue
 set circleoutlinecolor black
 set diffbgcolors {"#fff3f3" "#f0fff0"}
 set web_browser open
-set geometry(main) 1543x1129+5+30
+set geometry(main) 1543x1129+743+201
 set geometry(state) normal
 set geometry(topwidth) 1543
 set geometry(topheight) 258

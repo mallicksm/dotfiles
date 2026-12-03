@@ -149,11 +149,12 @@ __rgrep_globs() {
 # ESC leaves every one of them untouched.
 __rgrep_pick() {
    local dir=$1
-   local out rc query desc="" s name g
+   local out rc query desc="" s name g raw
    local -a lines=() sels=() flags=() toks=() globs=() mine=()
 
    # List the groups from ripgreprc first: those are the ones worth picking.
-   mapfile -t mine < <(sed -n 's/^\([a-zA-Z0-9_]\{1,\}\):.*/\1/p' "${RIPGREP_CONFIG_PATH:-/dev/null}" 2>/dev/null | sort -u)
+   raw=$(sed -n 's/^\([a-zA-Z0-9_]\{1,\}\):.*/\1/p' "${RIPGREP_CONFIG_PATH:-/dev/null}" 2>/dev/null | sort -u)
+   [[ -n $raw ]] && mapfile -t mine <<<"$raw"
    local re=""
    (( ${#mine[@]} )) && { local IFS='|'; re="^(${mine[*]}):"; }
 
@@ -193,7 +194,8 @@ __rgrep_pick() {
       done
    elif [[ -n $query ]]; then
       IFS=', ' read -r -a toks <<<"$query"
-      mapfile -t globs < <(__rgrep_globs "${toks[@]}")
+      raw=$(__rgrep_globs "${toks[@]}")
+      [[ -n $raw ]] && mapfile -t globs <<<"$raw"
       (( ${#globs[@]} )) || return 0
       for g in "${globs[@]}"; do flags+=(--type-add "rgxp:$g"); done
       flags+=(--type rgxp)
@@ -212,6 +214,10 @@ __rgrep_hdr() {
    printf '%s' "${tpl//%FILTER%/${2:-all files}}" >"$1/hdr"
 }
 
+# fzf's execute()/reload() children need these. Exported bodies must avoid
+# process substitution: a child bash in POSIX mode (bash --posix, /bin/sh,
+# POSIXLY_CORRECT) refuses to parse `<(...)` and spews an import error on
+# startup. Use `cmd_output=$(...)` plus `mapfile <<<` instead.
 export -f __rgrep_preview __rgrep_globs __rgrep_pick __rgrep_hdr
 
 #-------------------------------------------------------------------------------

@@ -2,9 +2,16 @@
 #===============================================================================
 # zellij_local_install.sh -- zellij terminal multiplexer, prebuilt, non-root.
 #
-# Prebuilt musl binary from the zellij-org/zellij release assets into
+# Prebuilt glibc (gnu) binary from the zellij-org/zellij release assets into
 # ~/.local/bin, or `brew install` on macOS. Newest release by default; pin
 # with $ZELLIJ_VERSION or -r.
+#
+# NOT the musl asset, deliberately: it is statically linked, and a static musl
+# binary cannot dlopen() at all. Since 0.46 zellij's clipboard pulls in winit,
+# whose x11-dl backend resolves libX11.so.6 by dlopen at runtime -- under musl
+# that always fails with "Failed to load one of xlib's shared libraries", even
+# though the library is installed. The gnu asset is dynamically linked and
+# loads it fine.
 #
 # Spec: ~/dotfiles/install/recipe.md
 #===============================================================================
@@ -21,7 +28,7 @@ TOOL_JOBS=(check fetch install verify)
 TOOL_USAGE_EXTRA="Layouts and config are dotfiles, not part of this install: ~/dotfiles/initrc/zellij
 is linked by 'dotfiles.sh linkrc', and the shell glue lives in utils/bash_zellij.sh."
 
-# macOS has no musl release asset, so it goes through brew. Everything the
+# macOS has no linux release asset, so it goes through brew. Everything the
 # Linux path needs is declared here rather than at the top so a mac run does
 # not demand tar.
 if [[ "$(uname -s)" == Darwin ]]; then
@@ -37,7 +44,7 @@ job_fetch() {
    fi
    rc_workdir
    rc_fetch_extract \
-      "https://github.com/zellij-org/zellij/releases/download/${VER}/zellij-$(uname -m)-unknown-linux-musl.tar.gz"
+      "https://github.com/zellij-org/zellij/releases/download/${VER}/zellij-$(uname -m)-unknown-linux-gnu.tar.gz"
 }
 
 job_install() {

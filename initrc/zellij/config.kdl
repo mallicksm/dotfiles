@@ -268,10 +268,10 @@ default_layout "def"
 // Left at default (true). Keeps zellij's mouse features: click pane to focus,
 // click tab to switch, drag pane border to resize, scroll wheel per-pane.
 // Plain mouse selection still works because kitty processes the same events
-// in parallel and fills X PRIMARY -> XQuartz pbproxy on the Mac syncs to
-// the macOS pasteboard (see kitty.conf::copy_on_select for the full chain).
+// in parallel and, via `copy_on_select clipboard`, puts the selection in the
+// CLIPBOARD (not PRIMARY -- see kitty.conf::copy_on_select).
 // Middle-click paste in zellij panes is handled by a kitty mouse_map
-// (kitty.conf::mouse_map middle release grabbed).
+// (kitty.conf::mouse_map middle release grabbed -> paste_from_clipboard).
 //
 // mouse_mode false
 
@@ -289,9 +289,17 @@ scroll_buffer_size 10000
 // that will be used by default if this option is not set.
 // Examples:
 //
-// Left unset. Kitty's mouse-selection handler fills X PRIMARY directly,
-// XQuartz pbproxy on the Mac syncs to the pasteboard -- zellij doesn't
-// need to participate in clipboard transport.
+// Left unset. Kitty's mouse-selection handler already writes the CLIPBOARD
+// (kitty.conf::copy_on_select clipboard) and its middle-click mouse_map reads
+// it back, so zellij does not need to participate in clipboard transport.
+//
+// Gotcha that follows from the above: kitty's middle-click is remapped to
+// paste_from_clipboard in BOTH grabbed and ungrabbed modes, so it never looks
+// at PRIMARY. Anything that writes only PRIMARY -- notably bare `xclip`, whose
+// default selection is PRIMARY -- will not come back on a plain middle-click.
+// Use `xclip -selection clipboard`, or paste with shift+middle, which misses
+// these unmodified mouse_maps and falls through to kitty's built-in
+// shift+middle -> paste_selection (the one path still wired to PRIMARY).
 // copy_command "xclip -selection clipboard" // x11
 // copy_command "wl-copy"                    // wayland
 // copy_command "pbcopy"                     // osx
