@@ -214,13 +214,49 @@ main()
 PY
 }
 
+# _num_no_python : one polite heads-up per shell that we are in reduced mode.
+# Always on stderr -- it must never end up inside the record, nor in the file
+# when someone writes `num 0xff > saved.txt`.
+_num_no_python() {
+   [[ -n ${_NUM_SAID_NO_PYTHON-} ]] && return 0
+   _NUM_SAID_NO_PYTHON=1
+   {
+      warn "num: python3 is not installed, so only integer arithmetic is available."
+      print "GRAY" "     works        + - * / % ** << >> & | ^ ~ ( )   on  123  0xff  0755  2#1101"
+      print "GRAY" "     needs python floats (2/2.1), ascii (a, abc, @43), 0b1101,"
+      print "GRAY" "                  sqrt/log/sin/..., and pi/euler/tau/inf"
+      print "GRAY" "     install it, or run num on a box that has it, to get all of the above"
+   } >&2
+   return 0
+}
+
 # _num_eval_bash EXPR : fallback back end for boxes without python3.
-# Integer-only: no floats, no **, no math functions.
+# Integer-only. It refuses anything it cannot do RATHER than guessing, because
+# bash arithmetic resolves a bare word as a variable -- `num a` would quietly
+# answer 0 (unset), or worse, whatever $a happens to hold in the shell.
 _num_eval_bash() {
-   local expr="$1" v u i bin=""
+   local expr="$1" probe v u i bin="" why=
+
+   # Strip the literals that legitimately contain letters, so that whatever
+   # letters remain really are names rather than 0xff / 16#ff digits.
+   probe=$(sed -E 's/[0-9]{1,2}#[0-9A-Za-z_]+//g; s/0[xX][0-9A-Fa-f]+//g' <<< "$expr" 2>/dev/null)
+
+   if [[ $expr == *0[bB][01]* ]]; then
+      why="0b literals (bash does understand 2#1101)"
+   elif [[ $probe == *[A-Za-z_]* ]]; then
+      why="names, ascii words and functions"
+   elif [[ $expr == *.* ]]; then
+      why="floating point"
+   elif [[ $expr == *@* ]]; then
+      why="@ character literals"
+   fi
+   if [[ -n $why ]]; then
+      printf 'ERR\t%s: that needs python3, which is not installed\n' "$why"
+      return
+   fi
 
    if ! v=$( { echo "$(( expr ))"; } 2>/dev/null ) || [[ -z $v ]]; then
-      printf 'ERR\tcannot evaluate (python3 missing, so integers only): %s\n' "$expr"
+      printf 'ERR\tcannot evaluate this with bash arithmetic alone: %s\n' "$expr"
       return
    fi
 
@@ -467,6 +503,10 @@ num() {
          ;;
    esac
 
+   # Said from here, not from _num_evaluate: that one runs inside a command
+   # substitution, so a "only warn once" flag set there dies with the subshell.
+   has python3 || _num_no_python
+
    # Checked before the no-args branch below, because `num 8>>1` consumes the
    # whole expression into a redirection and reaches us with nothing at all.
    _num_rescue && return 1
@@ -490,9 +530,19 @@ num() {
 # _num_evaluate EXPR : pick a back end. Split out so the prompt loop and the
 # one-shot path cannot drift apart.
 _num_evaluate() {
-   if has python3; then
-      _num_eval "$1"
-   else
+   local record
+
+   if ! has python3; then
       _num_eval_bash "$1"
+      return
    fi
+
+   # python3 exists but could still be broken (half-installed, bad PYTHONHOME).
+   # Say so plainly instead of letting _num_show report an empty record.
+   record=$(_num_eval "$1")
+   if [[ -z $record ]]; then
+      printf 'ERR\tpython3 is installed but did not answer -- check: python3 -c "import ast, math"\n'
+      return
+   fi
+   printf '%s\n' "$record"
 }

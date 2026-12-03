@@ -239,12 +239,54 @@ either — the recovered text still has its quotes, which don't parse as a numbe
 | Back end          | When                | Capability                                                          |
 | ----------------- | ------------------- | -------------------------------------------------------------------- |
 | `_num_eval`       | `python3` on `PATH` | Everything in this document                                           |
-| `_num_eval_bash`  | otherwise           | Integer-only bash arithmetic: no floats, no `**`, no math functions   |
+| `_num_eval_bash`  | otherwise           | Integer-only bash arithmetic                                          |
 
 The fallback exists so `num` stays usable on a box without `python3` instead of
 erroring out. Both back ends emit the same one-line tab-separated record
 (`INT`/`FLT`/`ERR` plus fields), which `_num_show` renders — that narrow
 contract is what lets either side be swapped without touching the output code.
+Because the `asc:` decode lives in the renderer, the fallback gets it too.
+
+### When python3 is missing
+
+The first `num` of the shell says so once, on stderr, and then gets out of the
+way:
+
+```
+! num: python3 is not installed, so only integer arithmetic is available.
+     works        + - * / % ** << >> & | ^ ~ ( )   on  123  0xff  0755  2#1101
+     needs python floats (2/2.1), ascii (a, abc, @43), 0b1101,
+                  sqrt/log/sin/..., and pi/euler/tau/inf
+     install it, or run num on a box that has it, to get all of the above
+```
+
+It is said from `num` rather than from `_num_evaluate`, because that one runs
+inside a command substitution and a "warn only once" flag set in a subshell dies
+with it. stderr matters for the same reason it does in `_num_rescue`: the notice
+must not land inside the record, nor in the file when you write
+`num 0xff > saved.txt`.
+
+Beyond the notice, the fallback **refuses what it cannot do rather than
+guessing**, and names the specific reason:
+
+```
+num a        x names, ascii words and functions: that needs python3, which is not installed
+num 2/2.1    x floating point: that needs python3, which is not installed
+num @43      x @ character literals: that needs python3, which is not installed
+num 0b1101   x 0b literals (bash does understand 2#1101): that needs python3, ...
+```
+
+Refusing matters most for the first one. Bash arithmetic resolves a bare word as
+a *variable*, so without the check `num a` would quietly answer `0` — or, if the
+shell happened to have `a=999` set, `999`. Hex and `base#digits` literals are
+stripped before that test so `0xff` and `16#ff` are not mistaken for names.
+
+A `python3` that exists but is broken (half-installed, bad `PYTHONHOME`) is
+reported too, rather than surfacing as an empty record:
+
+```
+x python3 is installed but did not answer -- check: python3 -c "import ast, math"
+```
 
 ### Why `python3`, and is it safe
 
