@@ -8,6 +8,7 @@
 # Public API:
 #   num [EXPR...]   -- evaluate EXPR as decimal, hex, colored binary, and ascii
 #   num             -- interactive prompt (no shell quoting to worry about)
+#   num -t [FILTER] -- the ascii table (absorbed from the retired bash_ascii.sh)
 #   num -h|--help   -- usage
 #
 # Design notes:
@@ -273,6 +274,81 @@ _num_eval_bash() {
    fi
 }
 
+#--- internals: the ascii table -------------------------------------------------
+# One source of truth for the non-printing codes, as "MNEMONIC:description",
+# indexed by code. Used both by the asc: line and by `num -t`. 32 (SP) is in
+# here because it prints as nothing useful; 127 (DEL) sits outside the run.
+_NUM_CTRL=(
+   "NUL:null"                 "SOH:start of heading"    "STX:start of text"
+   "ETX:end of text"          "EOT:end of transmission" "ENQ:enquiry"
+   "ACK:acknowledge"          "BEL:bell"                "BS:backspace"
+   "HT:horizontal tab"        "LF:line feed"            "VT:vertical tab"
+   "FF:form feed"             "CR:carriage return"      "SO:shift out"
+   "SI:shift in"              "DLE:data link escape"    "DC1:device control 1"
+   "DC2:device control 2"     "DC3:device control 3"    "DC4:device control 4"
+   "NAK:negative acknowledge" "SYN:synchronous idle"    "ETB:end of transmission block"
+   "CAN:cancel"               "EM:end of medium"        "SUB:substitute"
+   "ESC:escape"               "FS:file separator"       "GS:group separator"
+   "RS:record separator"      "US:unit separator"       "SP:space"
+)
+_NUM_DEL="DEL:delete"
+
+# _num_table [FILTER] : print the ascii table, optionally filtered.
+# FILTER is matched by what it looks like rather than by a flag, so a decimal,
+# a 0xNN, a single character and a name all just work:
+#
+#   num -t          the lot
+#   num -t 65       by code      num -t 0x41   by code
+#   num -t A        by character (exact -- not a substring, or every row with
+#                                 an "a" in its description would match)
+#   num -t bell     by name      num -t start  by name, substring
+_num_table() {
+   local filter="${1-}" mode=all want=-1 lc code hex chr mnem desc row hits=0
+
+   if [[ -n $filter ]]; then
+      if [[ $filter =~ ^[0-9]+$ ]]; then
+         mode=code; want=$filter
+      elif [[ $filter =~ ^0[xX][0-9A-Fa-f]+$ ]]; then
+         mode=code; want=$(( filter ))
+      elif (( ${#filter} == 1 )); then
+         mode=code; printf -v want '%d' "'$filter"
+      else
+         mode=name; lc=${filter,,}
+      fi
+   fi
+
+   print "WHITE" "  Dec   Hex   Char   Name"
+   print "CYAN"  "  ----  ----  -----  -----------------------------"
+
+   for (( code = 0; code <= 127; code++ )); do
+      if (( code == 127 )); then
+         mnem=${_NUM_DEL%%:*}; desc=${_NUM_DEL#*:}; chr='^?'
+      elif (( code <= 32 )); then
+         mnem=${_NUM_CTRL[code]%%:*}; desc=${_NUM_CTRL[code]#*:}
+         if (( code == 32 )); then
+            chr="' '"
+         else
+            printf -v chr "^\\$(printf '%03o' $(( code + 64 )))"
+         fi
+      else
+         mnem=''; desc=''
+         printf -v chr "\\$(printf '%03o' "$code")"
+      fi
+
+      case $mode in
+         code) (( code == want )) || continue ;;
+         name) [[ "${mnem,,} ${desc,,}" == *"$lc"* ]] || continue ;;
+      esac
+
+      hits=$(( hits + 1 ))
+      printf -v row '  %-4d  0x%02X  %-5s  %s' "$code" "$code" "$chr" "${mnem:+$mnem  $desc}"
+      [[ -n $mnem ]] && print "CYAN" "$row" || print "WHITE" "$row"
+   done
+
+   (( hits == 0 )) && warn "nothing in the ascii table matches '$filter'"
+   return 0
+}
+
 #--- internals: rendering ------------------------------------------------------
 # _num_ascii DEC : echo the ASCII rendering of DEC, or fail if it has none.
 # Printable characters come back quoted; the 33 non-printing codes come back as
@@ -284,8 +360,6 @@ _num_eval_bash() {
 # straight back in as a @literal, so `num 0x616263` answers `@abc`.
 _num_ascii() {
    local hex="$1" i n code chr out="" tokenish=1
-   local -a ctrl=(NUL SOH STX ETX EOT ENQ ACK BEL BS HT LF VT FF CR SO SI
-                  DLE DC1 DC2 DC3 DC4 NAK SYN ETB CAN EM SUB ESC FS GS RS US)
 
    [[ $hex =~ ^[0-9A-Fa-f]+$ ]] || return 1
    (( ${#hex} % 2 == 1 )) && hex="0$hex"
@@ -301,7 +375,7 @@ _num_ascii() {
          printf '^? (DEL)'
       elif (( code < 32 )); then
          printf -v chr "\\$(printf '%03o' $(( code + 64 )))"   # caret is code+64
-         printf '^%s (%s)' "$chr" "${ctrl[code]}"
+         printf '^%s (%s)' "$chr" "${_NUM_CTRL[code]%%:*}"
       elif (( code == 32 )); then
          printf "' ' (SP)"
       elif (( code == 39 )); then
@@ -467,6 +541,8 @@ _num_usage() {
 Usage:
    num EXPR     evaluate EXPR as decimal, hex, binary (+ ascii when printable)
    num          interactive prompt -- no quoting needed, Ctrl-D or 'q' to leave
+   num -t [X]   ascii table; X filters by code (65, 0x41), character (A)
+                or name (bell, start). Replaces the old `ascii` function.
    num -h       this message
 
 Input bases   1234    0xdeadbeef   0b1101   2#1101   0o17   3.14
@@ -499,6 +575,11 @@ num() {
    case "${1-}" in
       -h | --help | help)
          _num_usage
+         return 0
+         ;;
+      -t | --table | table)
+         shift
+         _num_table "${1-}"
          return 0
          ;;
    esac

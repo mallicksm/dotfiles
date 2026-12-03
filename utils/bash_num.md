@@ -19,6 +19,7 @@ mix freely in one expression and the output always shows all of them.
 ```
 num EXPR...     evaluate EXPR and print decimal / hex / binary / ascii
 num             interactive prompt, Ctrl-D or 'q' to leave
+num -t [FILTER] print the ascii table, optionally filtered
 num -h          usage
 ```
 
@@ -104,6 +105,40 @@ num 27          asc: ^[ (ESC)
 num 127         asc: ^? (DEL)
 num 32          asc: ' ' (SP)
 ```
+
+### Browsing the table — `num -t`
+
+`num -t` prints all 128 rows; a filter narrows it. There is no flag to say which
+*kind* of filter you mean — it is inferred from what the argument looks like:
+
+| You type        | Matched as        | Result                          |
+| --------------- | ----------------- | ------------------------------- |
+| `num -t`        | —                 | the whole table                 |
+| `num -t 65`     | decimal code      | one row                         |
+| `num -t 0x41`   | hex code          | one row                         |
+| `num -t A`      | a single character| one row, **exact** — not a substring |
+| `num -t bell`   | name              | code 7                          |
+| `num -t start`  | name, substring   | `SOH` and `STX`                 |
+
+The single-character case is exact on purpose. The retired `ascii` function
+substring-matched its description column, so `ascii A` returned twenty-odd rows
+— every entry whose name happened to contain an "a", like `acknowledge` and
+`cancel`. `num -t A` returns the one row you asked for.
+
+This absorbs **`utils/bash_ascii.sh`**, which has been removed. It was the only
+thing that could dump the table or look a code up by name, and nothing else in
+the repo referenced it. It also leaked `i`, `char`, `hex` and `arg` into the
+calling shell, which `num -t` does not.
+
+Note that a bare word is still *characters*, so `num bel` is `0x62656c`, not 7.
+Use `num -t bel` to ask about the mnemonic.
+
+### Where the names come from
+
+`_NUM_CTRL` holds the non-printing codes as `MNEMONIC:description`, indexed by
+code, and is the single source of truth for both `num -t` and the `asc:` line.
+`SP` (32) lives in the array because it has nothing useful to print; `DEL` (127)
+sits in `_NUM_DEL` because it is outside the run.
 
 The line is simply omitted when there is nothing sensible to show: `num 128`,
 `num -5`, `num 2/2.1`, anything wider than 8 bytes, and any multi-byte value
