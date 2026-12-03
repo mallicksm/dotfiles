@@ -10,10 +10,15 @@ set history = 1000
 set autolist
 
 # Aliases
+# Deliberately coreutils only -- no eza. This file is for csh on remote and
+# locked-down machines where nothing extra is installed, so it must work with
+# whatever is already there.
+#
+# No `ll` or `la`: `ls -l` and `ls -a` already say it, and a second name for
+# something ls can already do is the thing we stopped doing in the bash tree
+# (see ~/dotfiles/utils/bash_modern_tools.md).
 alias c clear
 alias ls ls -Fs --color
-alias ll ls -l
-alias la ls -a
 alias b cd -
 alias cp cp -f
 alias mv mv -f

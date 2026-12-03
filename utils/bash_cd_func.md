@@ -181,4 +181,6 @@ were. `cd --` lists it with the indices `cd -N` takes.
 
 - `~/dotfiles/utils/bash_z.sh` — frecency jumping, a different way to get
   somewhere you have been.
+- `~/dotfiles/utils/bash_modern_tools.md` — the `ls` family you land in once you
+  get there.
 - `~/dotfiles/utils/bash_num.md` — the other spec'd library in this directory.

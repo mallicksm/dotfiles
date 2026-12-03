@@ -4,7 +4,9 @@ alias c='clear'
 alias tkdiff='tkdiff -w -B'
 alias diff='diff -b'
 alias b='cd -'
-alias ls='ls -Fs --color=auto'
+# `ls` is a function in utils/bash_modern_tools.sh -- eza's size+icon grid, with
+# ls flags translated. An alias here would win over it: aliases expand at parse
+# time, and this file is sourced AFTER bash_functions.sh.
 alias cp='\cp -f'
 alias mv='\mv -f'
 alias rm='\rm -f'
@@ -22,8 +24,10 @@ alias speedtest='curl -s https://raw.githubusercontent.com/sivel/speedtest-cli/m
 alias ipup="ifconfig $(ip -br addr show 2> /dev/null | grep UP|awk '{print $1}')"
 alias upip="echo $(hostname -I 2> /dev/null | awk '{print $1}')"
 alias macip="echo $(ifconfig ppp0 2> /dev/null | grep inet | awk '{print $2}')"
-alias dirls="~/aarch64_docs/dirls"
 # `..` `...` `....` ... and `cd.. N` live in utils/bash_cd_func.sh, generated
 # next to cd_up so the climbing logic has a single home. `..3`..`..6` were
 # dropped: `cd.. 3` does the same thing with no gap at 1-2 and no ceiling.
-alias tree="tree -C -I "__pycache__" -I "obj_dir" -L 4"
+# `tree` is a function in utils/bash_modern_tools.sh -- same -L 4 and ignores as
+# this alias had, but drawn by eza when it is installed. An alias here would win
+# over it: aliases expand at parse time, and this file is sourced AFTER
+# bash_functions.sh.
