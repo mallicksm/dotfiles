@@ -8,7 +8,7 @@ require('conform').setup({
          args    = { '--style=file:' .. vim.fn.expand('$HOME') .. '/dotfiles/formatters/clang-format' },
       },
       -- Flags live in the shared flagfile (single source of truth, also used by
-      -- ~/dotfiles/utils/fmt.sh). Edit that file, not here.
+      -- ~/dotfiles/scripts/fmt.sh). Edit that file, not here.
       verible_verilog_format = {
          command = 'verible-verilog-format',
          args    = {
@@ -48,7 +48,7 @@ require('conform').setup({
       },
       mbake = {
          -- Makefile formatter. Knobs live in the shared config (single source of
-         -- truth, also used by ~/dotfiles/utils/fmt.sh). Edit that file, not here.
+         -- truth, also used by ~/dotfiles/scripts/fmt.sh). Edit that file, not here.
          command = 'mbake',
          args    = {
             'format', '--stdin',

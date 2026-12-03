@@ -1,6 +1,8 @@
 os:
   edit: 'zvim {{filename}}'
-  editAtLine: 'zvim --line={{line}} {{filename}}'
+  # nvim's own syntax. `--line=N` is not an nvim option -- it errors out, so
+  # edit-at-line silently did nothing before.
+  editAtLine: 'zvim +{{line}} {{filename}}'
   copyToClipboardCmd: 'xclip'
 gui:
   nerdFontsVersion: "3"

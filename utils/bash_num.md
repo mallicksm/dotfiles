@@ -348,4 +348,4 @@ rejected rather than ignored.
 
 - `print_sequence` in `~/dotfiles/utils/bash_first.sh` does the red/blue nibble
   banding on the hex and binary lines (hex grouped by 8, binary by 4).
-- `~/dotfiles/utils/fmt.md` — the other spec'd tool in this directory.
+- `~/dotfiles/scripts/fmt.md` — the other spec'd tool in this directory.

@@ -7,7 +7,7 @@
 # and directories (recursed), picks the right formatter per extension, and
 # edits in place. DRY-RUN by default — pass -e/--execute to actually format.
 #
-# Spec: ~/dotfiles/utils/fmt.md
+# Spec: ~/dotfiles/scripts/fmt.md
 #===============================================================================
 set -uo pipefail
 

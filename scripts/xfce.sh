@@ -11,8 +11,8 @@ set -euo pipefail
 ###                next login starts from a clean slate.
 ###   xfce.sh -h   This help (also shown when no option is given).
 ###
-### One action per invocation. Not auto-sourced (name isn't bash_*.sh); run it
-### by hand -- ~/dotfiles/utils is on PATH, so `xfce.sh -s` / `xfce.sh -k`.
+### One action per invocation. Run it by hand -- ~/dotfiles/scripts is on PATH
+### (see utils/bash_utils.sh), so `xfce.sh -s` / `xfce.sh -k`.
 ### ============================================================================
 
 ### =======================
@@ -194,7 +194,7 @@ Usage: xfce.sh [-s | -k | -h]
        ~/.cache/xfce4, ~/.cache/sessions) so the next login starts clean.
   -h   This help (also shown when no option is given).
 
-One action per invocation. Run by hand -- ~/dotfiles/utils is on PATH.
+One action per invocation. Run by hand -- ~/dotfiles/scripts is on PATH.
 EOF
 }
 

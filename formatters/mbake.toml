@@ -3,7 +3,7 @@
 #
 # Single source of truth for ft=make, shared by:
 #   - nvim conform.nvim  (<leader>cf)  -- nvim.pack + nvim.easy formatting.lua
-#   - ~/dotfiles/utils/fmt.sh          -- CLI mirror
+#   - ~/dotfiles/scripts/fmt.sh          -- CLI mirror
 # Both pass --config <this file>, so edit here, not there.
 #
 # Install: pip3 install --user mbake   (see install/requirements.txt)

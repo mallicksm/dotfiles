@@ -8,8 +8,11 @@
 # Safe to re-run: already-disabled keys are left alone, non-Option shortcuts are
 # untouched, and Dock/prefs are only bounced when something actually changes.
 #
+# macOS ONLY -- needs plutil / defaults / cfprefsd. It is kept here for the
+# next Mac setup; on Linux it will fail at the first plutil call.
+#
 # Usage:
-#   bash ~/dotfiles/newmac.sh
+#   bash ~/dotfiles/scripts/newmac.sh
 #===============================================================================
 set -euo pipefail
 

@@ -6,15 +6,15 @@ is byte-identical to one formatted with `<leader>cf` in Neovim.
 
 ## Location & `$PATH` wiring
 
-- Script: `~/dotfiles/utils/fmt.sh` (spec: this file).
+- Script: `~/dotfiles/scripts/fmt.sh` (spec: this file).
 - It's sourced/managed like the rest of `~/dotfiles/utils/`. To call it as
   `fmt` from anywhere, either add a symlink on your `PATH`:
   ```bash
-  ln -s ~/dotfiles/utils/fmt.sh ~/.local/bin/fmt
+  ln -s ~/dotfiles/scripts/fmt.sh ~/.local/bin/fmt
   ```
   or an alias in `~/dotfiles/bash_aliases.sh`:
   ```bash
-  alias fmt='~/dotfiles/utils/fmt.sh'
+  alias fmt='~/dotfiles/scripts/fmt.sh'
   ```
 
 ## What it is

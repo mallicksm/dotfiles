@@ -74,7 +74,7 @@ SCROLL & SEARCH MODE  (after Alt+f) ──────────────�
   Ctrl+f  PgDn      page down       (also Right, l)
   Ctrl+b  PgUp      page up         (also Left,  h)
   Ctrl+c            jump to bottom and exit to Normal
-  e                 edit scrollback in $EDITOR (zvim)    → returns to Normal
+  e                 edit scrollback in zvim              → returns to Normal
   s                 enter SEARCH (type query, Enter)
     n / p           next / previous match
     c               toggle case-sensitivity

@@ -1,4 +1,8 @@
-modpath ~/dotfiles/utils a
+# ~/dotfiles/scripts holds the standalone executables (fmt.sh, xfce.sh, zvim,
+# newmac.sh, the .py tools). utils/ is sourced-only now -- every file in it is
+# either swept up by bash_functions.sh or pulled in by name, so it does not
+# belong on PATH.
+modpath ~/dotfiles/scripts a
 
 # Terminal-aware head: default to ~screen height when no option flags are given.
 # Plain `head`, `head file`, and `head -5` / `head -n 5` all behave as expected.

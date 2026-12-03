@@ -22,7 +22,7 @@ TOOL_PIN_DEFAULT=v0.0-4013-gba3dc371
 TOOL_BINS=(verible-verilog-format verible-verilog-lint verible-verilog-ls)
 TOOL_NEEDS=(curl tar)
 TOOL_JOBS=(check fetch install link verify)
-TOOL_USAGE_EXTRA="This is the formatter behind utils/fmt.sh, conform.nvim's verible_verilog_format,
+TOOL_USAGE_EXTRA="This is the formatter behind scripts/fmt.sh, conform.nvim's verible_verilog_format,
 and the 'verible' LSP in the neovim config. Its rules live in
 ~/dotfiles/formatters/verible-rules and ~/dotfiles/formatters/verible-format.flagfile."
 RECIPE_JOB_DESC[install]="copy the unpacked tree to \$TOOLSDIR/verible_<tag> and retag verible_latest"

@@ -18,7 +18,7 @@ PyMuPDF                # pymupdf (fitz)
 rapidocr-onnxruntime   # rapidocr_onnxruntime
 onnxruntime            # onnxruntime_test
 
-# --- formatters (wired into nvim <leader>cf + utils/fmt.sh) --------------------
+# --- formatters (wired into nvim <leader>cf + scripts/fmt.sh) --------------------
 mbake                  # mbake (Makefile formatter; config: formatters/mbake.toml)
 
 # --- misc utilities ------------------------------------------------------------

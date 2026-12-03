@@ -1,5 +1,5 @@
 # verible-verilog-format flags -- SINGLE SOURCE OF TRUTH, consumed by BOTH:
-#   - ~/dotfiles/utils/fmt.sh                         (CLI batch formatter)
+#   - ~/dotfiles/scripts/fmt.sh                         (CLI batch formatter)
 #   - nvim conform.nvim (nvim.easy/.../formatting.lua) (<leader>cf / on-save)
 # via  verible-verilog-format --flagfile=<this file>.  Edit HERE only; both
 # consumers pick up the change with no further edits.

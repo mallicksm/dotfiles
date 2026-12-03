@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#===============================================================================
+# zvim -- open MY neovim config from programs that spawn an editor.
+#
+# zellij (scrollback_editor) and lazygit (os.edit / os.editAtLine) launch a bare
+# command, not a login shell, so the `vi` function in utils/bash_nvim.sh is
+# invisible to them and EDITOR=vi resolves to /usr/bin/vi -- plain vim, none of
+# this config. zvim is the real executable that closes that gap.
+#
+#   zvim FILE...      open in nvim.pack  (the vim.pack tree, the default)
+#   zvim -p FILE...   open in nvim.easy  (the lazy.nvim tree)
+#
+# -p means "previous", exactly as it does for `vi` -- the escape hatch for when
+# something in nvim.pack is broken. Keep the two in step if either changes.
+#
+# To jump to a line, use nvim's own syntax: `zvim +42 file`.
+#===============================================================================
+appname=nvim.pack
+
+args=()
+for arg in "$@"; do
+   if [[ $arg == -p ]]; then
+      appname=nvim.easy
+   else
+      args+=("$arg")
+   fi
+done
+
+export XDG_CONFIG_HOME="$HOME/dotfiles"
+export NVIM_APPNAME="$appname"
+
+exec nvim "${args[@]}"

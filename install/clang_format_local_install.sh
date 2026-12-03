@@ -5,7 +5,7 @@
 # The lightweight alternative to clang_local_install.sh: one fully static
 # binary from muttleyxd/clang-tools-static-binaries, no glibc requirement and
 # no 2 GB LLVM tree. This is the right choice on the old EL8 boxes and when
-# all you need is the formatter that utils/fmt.sh and conform.nvim call.
+# all you need is the formatter that scripts/fmt.sh and conform.nvim call.
 #
 # Use clang_local_install.sh instead when you also want clangd and clang-tidy;
 # the two scripts install the same $BIN/clang-format, so the last one run wins.

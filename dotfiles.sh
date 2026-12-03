@@ -53,7 +53,7 @@ declare -A LEGACY_ACTIONS=(
    [getnpm]="install node"
    [zellij]="install zellij"
    [clang-format]="install clang_format"
-   [install_zvim]="link ~/dotfiles/utils/zvim into ~/.local/bin"
+   [install_zvim]="link ~/dotfiles/scripts/zvim into ~/.local/bin"
 )
 
 #-------------------------------------------------------------------------------
@@ -304,10 +304,12 @@ function linkup() {
 }
 
 #-------------------------------------------------------------------------------
-# zvim is a two-line wrapper that lives in the repo, so this is a link, not an
-# install -- there is nothing to download and no version to track.
+# zvim is a small wrapper that lives in the repo, so this is a link, not an
+# install -- there is nothing to download and no version to track. It has to be
+# a real executable: zellij and lazygit spawn a bare command, where `vi` is
+# /usr/bin/vi rather than the function in utils/bash_nvim.sh.
 function install_zvim() {
-   linkup ~/dotfiles/utils/zvim ~/.local/bin/zvim
+   linkup ~/dotfiles/scripts/zvim ~/.local/bin/zvim
 }
 
 #-------------------------------------------------------------------------------
