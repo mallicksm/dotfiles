@@ -32,6 +32,29 @@ end
 vim.api.nvim_create_autocmd('ColorScheme', { callback = set_rainbow_hl })
 set_rainbow_hl()
 
+-- Filetypes where indentation carries no structure, so the rainbow guides open
+-- off. Not a filter exclusion -- that could not be overridden. The autocmd below
+-- sets the per-buffer opt-out that snacks' stock filter already honours, so
+-- <leader>vi can still switch them back on in any one of these buffers.
+-- Only real-file types belong here; help/quickfix/terminal/dashboard are
+-- already excluded by the filter's buftype check.
+local indent_off_ft = {
+   asciidoc  = true,
+   csv       = true,
+   gitcommit = true,
+   gitrebase = true,
+   log       = true,
+   mail      = true,
+   markdown  = true,
+   rst       = true,
+   text      = true,
+   tsv       = true,
+}
+vim.api.nvim_create_autocmd('FileType', {
+   pattern  = vim.tbl_keys(indent_off_ft),
+   callback = function(ev) vim.b[ev.buf].snacks_indent = false end,
+})
+
 require('snacks').setup({
    -- snacks.bigfile: replaces the old `nvim.bare` wrapper trick. When a
    -- file's bytes >= `size` OR its average line length is "minified",
@@ -299,8 +322,16 @@ vim.keymap.set('n', '<leader>gl', function() require('snacks').lazygit() end,   
 -- Lives under <leader>v* alongside other "vim utilities" -- moved off bare
 -- <leader>T after the toggle family migrated to <leader>T*.
 vim.keymap.set('n', '<leader>vt', function() require('snacks').terminal() end, { desc = 'Vim: floating [t]erminal (snacks)' })
--- Toggle indent guides. Uses snacks.toggle.indent() (handles redraw + notify).
-vim.keymap.set('n', '<leader>vi', function() require('snacks').toggle.indent():toggle() end, { desc = 'Vim: toggle [i]ndent lines (snacks)' })
+-- Toggle indent guides for the CURRENT BUFFER. Not snacks.toggle.indent() --
+-- that flips the global master switch, which cannot turn guides back on in a
+-- buffer the FileType autocmd above opted out. Flipping vim.b instead is the
+-- one knob that works both ways, in prose buffers and code buffers alike.
+vim.keymap.set('n', '<leader>vi', function()
+   local on = vim.b.snacks_indent ~= false
+   vim.b.snacks_indent = not on
+   vim.notify('Indent guides ' .. (on and 'off' or 'on') .. ' (buffer)')
+   vim.cmd.redraw({ bang = true })
+end, { desc = 'Vim: toggle [i]ndent lines (buffer)' })
 -- (snacks.bufdelete moved to <leader>vd in keymaps.lua under the
 --  <leader>v* "vim introspection / utilities" family.)
 
